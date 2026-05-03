@@ -1,0 +1,6 @@
+# Never upload real user data
+submissions.json
+
+# Never upload system files
+.DS_Store
+Thumbs.db

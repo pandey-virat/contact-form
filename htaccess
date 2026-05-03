@@ -1,0 +1,40 @@
+# ============================================================
+# .htaccess — Security Rules for Contact Form
+# ============================================================
+# This file tells Apache (most shared hosts) how to handle
+# requests to this directory.
+# ============================================================
+
+# --- Block direct access to the JSON backup file ---
+# submissions.json contains real names and emails.
+# NO visitor should be able to open it in their browser.
+<Files "submissions.json">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# --- Block access to .htaccess itself ---
+<Files ".htaccess">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# --- Only allow POST to submit.php ---
+# GET requests to submit.php return 405.
+<Files "submit.php">
+    <LimitExcept POST>
+        Order Allow,Deny
+        Deny from all
+    </LimitExcept>
+</Files>
+
+# --- Disable directory listing ---
+# Without this, visitors can see a list of all your files.
+Options -Indexes
+
+# --- Security headers ---
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

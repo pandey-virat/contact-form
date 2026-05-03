@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us</title>
+
+  <!--
+    ============================================================
+    DEPENDENCIES:
+    1. Vue 3 (CDN) — reactive front-end framework
+    2. Google reCAPTCHA v3 — replace YOUR_SITE_KEY with your key
+       from https://www.google.com/recaptcha/admin
+    ============================================================
+  -->
+
+  <!-- Google reCAPTCHA v3 — runs invisibly in the background -->
+  <script src="https://www.google.com/recaptcha/api.js?render=6Lf6stYsAAAAAOzzdl3Bw-59m3Vvop_t0YTxF80w"></script>
+
+  <!-- Vue 3 from CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+  <!-- Google Fonts: Playfair Display (headings) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       CSS CUSTOM PROPERTIES (design tokens)
+       Change these to match your brand colors instantly.
+    ===================================================== */
+    :root {
+      --color-bg:           #F5F2EE;       /* warm off-white page background */
+      --color-surface:      #FFFFFF;       /* form card background */
+      --color-primary:      #1A1A2E;       /* dark navy — primary accent */
+      --color-accent:       #C9A84C;       /* gold — CTA accent */
+      --color-accent-hover: #B8973E;       /* darker gold on hover */
+      --color-text:         #1A1A2E;       /* main body text */
+      --color-muted:        #6B6B7A;       /* placeholder / label text */
+      --color-border:       #DDD8D0;       /* input border default */
+      --color-border-focus: #C9A84C;       /* input border on focus */
+      --color-success-bg:   #EAF5EC;
+      --color-success-text: #1C6B2E;
+      --color-error-bg:     #FDECEA;
+      --color-error-text:   #A3201A;
+      --radius-input:       8px;
+      --radius-card:        16px;
+      --transition:         0.22s ease;
+      --font-display:       'Playfair Display', Georgia, serif;
+      --font-body:          'DM Sans', system-ui, sans-serif;
+    }
+
+    /* =====================================================
+       BASE RESET
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+
+    /* =====================================================
+       CARD WRAPPER
+    ===================================================== */
+    .form-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-card);
+      box-shadow: 0 4px 40px rgba(26, 26, 46, 0.08);
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative top-border accent stripe */
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-primary));
+    }
+
+    /* =====================================================
+       HEADING SECTION
+    ===================================================== */
+    .form-header {
+      margin-bottom: 2rem;
+    }
+
+    .form-header h1 {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--color-primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .form-header p {
+      font-size: 0.95rem;
+      color: var(--color-muted);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    /* =====================================================
+       FORM GROUPS (label + input pairs)
+    ===================================================== */
+    .form-group {
+      margin-bottom: 1.4rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.78rem 1rem;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-input);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--color-text);
+      background: #FAFAF8;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    /* Focus state — gold ring */
+    .form-group input:focus {
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
+      background: #FFFFFF;
+    }
+
+    /* Error state — red ring */
+    .form-group input.is-error {
+      border-color: #E24B4A;
+      box-shadow: 0 0 0 3px rgba(226, 75, 74, 0.12);
+    }
+
+    /* Inline validation error message */
+    .field-error {
+      font-size: 0.8rem;
+      color: var(--color-error-text);
+      margin-top: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* =====================================================
+       HONEYPOT — ANTI-SPAM TECHNIQUE #1
+       This field is hidden from real users via CSS.
+       Bots fill every field they see → we detect them.
+       NEVER add a visible label here.
+    ===================================================== */
+    .honeypot-field {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+      tab-index: -1;
+      aria-hidden: true;
+    }
+
+    /* =====================================================
+       SUBMIT BUTTON
+    ===================================================== */
+    .btn-submit {
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-input);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background var(--transition), transform var(--transition), opacity var(--transition);
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--color-accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Disabled state while submitting */
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Loading spinner (pure CSS) */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =====================================================
+       SUCCESS / ERROR BANNERS
+       Shown after form submission attempt.
+    ===================================================== */
+    .alert {
+      border-radius: var(--radius-input);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .alert-success {
+      background: var(--color-success-bg);
+      color: var(--color-success-text);
+      border: 1px solid #A8D9B4;
+    }
+
+    .alert-error {
+      background: var(--color-error-bg);
+      color: var(--color-error-text);
+      border: 1px solid #F0A8A7;
+    }
+
+    .alert-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* =====================================================
+       RESPONSIVE — mobile screens
+    ===================================================== */
+    @media (max-width: 560px) {
+      .form-card {
+        padding: 2rem 1.4rem;
+        border-radius: 12px;
+      }
+      .form-header h1 { font-size: 1.6rem; }
+    }
+
+    /* reCAPTCHA badge — legally required to keep visible */
+    .recaptcha-notice {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--color-muted);
+      margin-top: 1rem;
+      line-height: 1.5;
+    }
+
+    .recaptcha-notice a {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    /* Vue transition for alert fade-in */
+    .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+    .fade-enter-from, .fade-leave-to       { opacity: 0; }
+  </style>
+</head>
+
+<body>
+
+  <!--
+    =====================================================
+    VUE 3 APP MOUNT POINT
+    Everything inside #app is controlled by Vue.
+    =====================================================
+  -->
+  <div id="app">
+
+    <div class="form-card">
+
+      <!-- Heading -->
+      <div class="form-header">
+        <h1>Get in touch</h1>
+        <p>We'll get back to you within 24 hours.</p>
+      </div>
+
+      <!--
+        SUCCESS BANNER
+        v-if="status === 'success'" — Vue only renders this when submission succeeded.
+      -->
+      <transition name="fade">
+        <div v-if="status === 'success'" class="alert alert-success" role="alert">
+          <span class="alert-icon">✓</span>
+          <span>
+            <strong>Message sent!</strong><br />
+            Thanks {{ lastSubmittedName }}, we've received your details and will be in touch shortly.
+          </span>
+        </div>
+      </transition>
+
+      <!--
+        ERROR BANNER
+        v-if="status === 'error'" — shown when PHP returns an error.
+      -->
+      <transition name="fade">
+        <div v-if="status === 'error'" class="alert alert-error" role="alert">
+          <span class="alert-icon">!</span>
+          <span>
+            <strong>Something went wrong.</strong><br />
+            {{ serverError || 'Please try again or email us directly.' }}
+          </span>
+        </div>
+      </transition>
+
+      <!--
+        CONTACT FORM
+        @submit.prevent — Vue intercepts the submit event, prevents page reload,
+        calls our handleSubmit() method instead.
+        v-show="status !== 'success'" — hides the form after success.
+      -->
+      <form
+        v-show="status !== 'success'"
+        @submit.prevent="handleSubmit"
+        novalidate
+      >
+
+        <!-- ================================================
+          HONEYPOT FIELD — hidden from real users
+          Bots that auto-fill forms will fill this.
+          PHP checks: if this field has a value → reject.
+        ================================================ -->
+        <div class="honeypot-field" aria-hidden="true">
+          <input
+            v-model="form.website"
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- NAME FIELD -->
+        <div class="form-group">
+          <label for="name">Your name</label>
+          <input
+            id="name"
+            v-model.trim="form.name"
+            type="text"
+            name="name"
+            placeholder="Jane Smith"
+            autocomplete="name"
+            :class="{ 'is-error': errors.name }"
+            @blur="validateField('name')"
+          />
+          <!-- Validation error shown below input -->
+          <p v-if="errors.name" class="field-error" role="alert">
+            ✕ {{ errors.name }}
+          </p>
+        </div>
+
+        <!-- EMAIL FIELD -->
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            v-model.trim="form.email"
+            type="email"
+            name="email"
+            placeholder="jane@example.com"
+            autocomplete="email"
+            :class="{ 'is-error': errors.email }"
+            @blur="validateField('email')"
+          />
+          <p v-if="errors.email" class="field-error" role="alert">
+            ✕ {{ errors.email }}
+          </p>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button
+          type="submit"
+          class="btn-submit"
+          :disabled="isSubmitting"
+        >
+          <!-- Shows spinner while waiting for PHP response -->
+          <span v-if="isSubmitting" class="spinner"></span>
+          <span>{{ isSubmitting ? 'Sending…' : 'Send message' }}</span>
+        </button>
+
+        <!-- reCAPTCHA legal notice — required by Google's terms -->
+        <p class="recaptcha-notice">
+          Protected by reCAPTCHA —
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> &amp;
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a>
+        </p>
+
+      </form>
+
+    </div><!-- /.form-card -->
+
+  </div><!-- /#app -->
+
+
+  <script>
+    // =====================================================
+    // VUE 3 APPLICATION
+    // We use the Options API (createApp + object config)
+    // because it's the most readable for beginners.
+    // =====================================================
+
+    const { createApp } = Vue;
+
+    createApp({
+
+      // ---- REACTIVE STATE ---------------------------------
+      // Everything here is reactive: Vue watches it and
+      // re-renders the UI whenever a value changes.
+      data() {
+        return {
+          form: {
+            name:    '',    // bound to the Name input
+            email:   '',    // bound to the Email input
+            website: '',    // honeypot — should stay empty
+          },
+          errors:          {},     // object holding field-level error messages
+          status:          null,   // null | 'success' | 'error'
+          serverError:     '',     // error message from the PHP backend
+          isSubmitting:    false,  // true while waiting for server response
+          lastSubmittedName: '',   // shown in the success message
+        };
+      },
+
+      // ---- METHODS ----------------------------------------
+      methods: {
+
+        // ---------------------------------------------------
+        // validateField(fieldName)
+        // Validates a single field when the user leaves it (blur).
+        // Also called for all fields on submit.
+        // ---------------------------------------------------
+        validateField(field) {
+          // Clear any existing error for this field first
+          delete this.errors[field];
+
+          if (field === 'name') {
+            if (!this.form.name) {
+              this.errors.name = 'Name is required.';
+            } else if (this.form.name.length < 2) {
+              this.errors.name = 'Name must be at least 2 characters.';
+            }
+          }
+
+          if (field === 'email') {
+            if (!this.form.email) {
+              this.errors.email = 'Email address is required.';
+            } else if (!this.isValidEmail(this.form.email)) {
+              this.errors.email = 'Please enter a valid email address.';
+            }
+          }
+
+          // Vue 3 requires we reassign the object for reactivity
+          this.errors = { ...this.errors };
+        },
+
+        // ---------------------------------------------------
+        // isValidEmail(email)
+        // Simple regex check — PHP also validates server-side.
+        // Never rely ONLY on front-end validation.
+        // ---------------------------------------------------
+        isValidEmail(email) {
+          // Standard email regex — covers 99.9% of real addresses
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        },
+
+        // ---------------------------------------------------
+        // validateAll()
+        // Runs validation on every field.
+        // Returns true if the form is clean.
+        // ---------------------------------------------------
+        validateAll() {
+          this.errors = {};
+          this.validateField('name');
+          this.validateField('email');
+          return Object.keys(this.errors).length === 0;
+        },
+
+        // ---------------------------------------------------
+        // handleSubmit()
+        // Main submission handler:
+        //   1. Validate fields
+        //   2. Get reCAPTCHA v3 token
+        //   3. POST data to submit.php
+        //   4. Handle success / error response
+        // ---------------------------------------------------
+        async handleSubmit() {
+          // Step 1: Run front-end validation
+          if (!this.validateAll()) return;
+
+          this.isSubmitting = true;
+          this.status       = null;
+          this.serverError  = '';
+
+          try {
+            // Step 2: Request a reCAPTCHA v3 token.
+            // 'contact_form' is an action label — appears in your reCAPTCHA dashboard.
+            // grecaptcha is the global object loaded by the reCAPTCHA script tag.
+            const recaptchaToken = await grecaptcha.execute(
+  '6Lf6stYsAAAAAOzzdl3Bw-59m3Vvop_t0YTxF80w',
+  { action: 'contact_form' }
+);
+
+            // Step 3: Build form data payload
+            // FormData automatically handles URL encoding.
+            const payload = new FormData();
+            payload.append('name',             this.form.name);
+            payload.append('email',            this.form.email);
+            payload.append('website',          this.form.website);  // honeypot
+            payload.append('recaptcha_token',  recaptchaToken);
+
+            // Step 4: POST to submit.php
+            const response = await fetch('http://localhost/contact-form/submit.php', {
+              method: 'POST',
+              body:   payload,
+            });
+
+            // Parse the JSON response from PHP
+            const result = await response.json();
+
+            if (result.success) {
+              // Store name for the personalised success message
+              this.lastSubmittedName = this.form.name;
+              this.status = 'success';
+              // Reset form fields
+              this.form  = { name: '', email: '', website: '' };
+              this.errors = {};
+            } else {
+              // PHP returned success: false — show server's error message
+              this.status      = 'error';
+              this.serverError = result.message || 'Unknown error occurred.';
+            }
+
+          } catch (err) {
+            // Network error (no internet, server down, etc.)
+            this.status      = 'error';
+            this.serverError = 'Network error. Please check your connection.';
+            console.error('Submission error:', err);
+
+          } finally {
+            // Always re-enable the button when done
+            this.isSubmitting = false;
+          }
+        },
+
+      }, // end methods
+
+    }).mount('#app');
+  </script>
+
+</body>
+</html>
